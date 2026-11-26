@@ -5,7 +5,7 @@ Theme URI: //pewae.com
 Author: 大致
 Author URI: //pewae.com
 Description: sketchy基于wordpress官方主题修改。本主题追求简单快捷舒适，仅适用于中文用户。
-Version: 9.1
+Version: 9.4
 GitHub Theme URI: lifishake/sketchy
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -1679,6 +1679,12 @@ body #comments {
 
 body .entry-header {
   padding-top: 0;
+}
+
+.single .entry-header {
+  border-bottom: 2px solid var(--color-bg-80);
+  margin-bottom: 0.75em;
+  padding-bottom: 0;
 }
 
 .taxonomy-description {

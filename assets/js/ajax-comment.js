@@ -1,26 +1,27 @@
 jQuery(document).ready(function(jQuery) {
 
-	var $commentform = jQuery('#commentform'),
+	let $commentform = jQuery('#commentform'),
 	$comments = jQuery('#comments-title'),
 	$cancel = jQuery('#cancel-comment-reply-link'),
 	cancel_text = $cancel.text();
+	$id=jQuery('[name="comment_post_ID"]').val();
 	jQuery(document).on("submit", "#commentform",
 	function() {
 		jQuery.ajax({
 			url: ajaxcomment.ajax_url,
-			data: jQuery(this).serialize() + "&action=ajax_comment"+"&nonce="+jQuery('#reload').attr('wpnonce'),
+			data: jQuery(this).serialize() + "&action=ajax_comment"+"&nonce="+jQuery('#reload').attr('wpnonce') + "&orderby="+$id,
 			type: jQuery(this).attr('method'),
 			beforeSend:addComment.createButterbar("提交中...."),
 			error: function(request) {
-				var t = addComment;
+				let t = addComment;
 				t.createButterbar(request.responseText);
 			},
 			success: function(data) {
 				jQuery('textarea').each(function() {
 					this.value = ''
 				});
-				var ct='';
-				var result=0;
+				let ct='';
+				let result=0;
 				if (data.body !== undefined) {
 					ct = data.body;
 				} else {
@@ -29,7 +30,7 @@ jQuery(document).ready(function(jQuery) {
 				if (data.result !== undefined) {
 					result = data.result;
 				}
-				var t = addComment,
+				let t = addComment,
 				temp = t.I('wp-temp-form-div'),
 				respond = t.I(t.respondId),
 				post = t.I('comment_post_ID').value,
@@ -111,16 +112,14 @@ jQuery(document).ready(function(jQuery) {
 });
 
 //Ctrl + Enter 提交。20200418从apip中移植
-document.getElementById("comment").onkeydown = function (moz_ev){
-	//var key_id = "submit";
-	var ev = null;
-	if (window.event){
-		ev = window.event;
-			}else{
-			ev = moz_ev;
-		}
-		if (ev != null && ev.ctrlKey && ev.keyCode == 13)
-		{
-		document.getElementById("reload").click();
-		}
-	}
+/**
+ * @brief 		Ctrl + Enter 提交
+ * @version		9.3
+ * @date 		2026-11-23
+ */
+document.getElementById("comment")?.addEventListener("keydown", ev => {
+    if (ev.ctrlKey && ev.key === "Enter") {
+        ev.preventDefault();
+        document.getElementById("reload")?.click();
+    }
+});

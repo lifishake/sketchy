@@ -17,6 +17,7 @@ add_action('wp_ajax_ajax_comment', 'ajax_comment_callback');
  * 来源: 破袜子根据大发的代码修改
  */
 function sketchy_newcomment( ) {
+    //$has_link = preg_match('~https?://|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/|\b)~i', $content);
     $comment = wp_handle_comment_submission( wp_unslash( $_POST ) );
     if ( is_wp_error( $comment ) ) {
         $code = $comment->get_error_code();
@@ -87,6 +88,7 @@ function sketchy_newcomment( ) {
 /**
  * 作用: 留言的回调显示
  * 来源: 破袜子原创
+ * @param mixed $comment
  */
 function sketchy_additional_comment_show( $comment ) {
     $success = 0;
@@ -122,23 +124,60 @@ function sketchy_additional_comment_show( $comment ) {
 }
 
 /**
- * 作用: 评论提交后的回调函数，
- * 来源: 大发（bigfa）
- * URI: https://fatesinger.com/59
+ * @brief 评论提交后的回调函数，
+ * @ref 大发（bigfa）https://fatesinger.com/59
+ * @return  void
+ * @since   1.0
+ * @version 9.2
+ * @see     sketchy_newcomment()
+ * @see     sketchy_additional_comment_show()
  */
 function ajax_comment_callback(){
-    if ( ! wp_verify_nonce($_POST['nonce'],'no-comment-is-best-comment') ) {
-        die();
+    if ( ! wp_verify_nonce($_POST['nonce'],'no-comment-is-best-comment'.$_POST['comment_post_ID']) ) {
+        wp_die('sparmmer.');
     }
-	$comment_author_email = sketchy_newcomment( );
-	sketchy_additional_comment_show($comment_author_email);
+    $email = sanitize_email($_POST['email'] ?? '');
+    $content = sanitize_text_field($_POST['comment'] ?? '');
+    $previous = get_comments([
+        'author_email' => $email,
+        'count'        => true,
+        'status'       => 'approve'
+    ]);
+    if (!$previous && !is_user_logged_in()) {
+        if (wp_check_comment_disallowed_list(
+            $_POST['author'] ?? '',
+            $email,
+            $_POST['url'] ?? '',
+            $content,
+            $_SERVER['REMOTE_ADDR'] ?? '',
+            $_SERVER['HTTP_USER_AGENT'] ?? ''
+        ) || preg_match('~https?://|www\.~i', $content)) {
+            $body = sprintf('<li %s><article class="comment-body"><footer class="comment-meta"><div class="comment-author vcard">%s</div><div class="comment-metadata"><span><b class="fn author-url">%s</b></span><b class="fn">%s</b><time datetime="%s">刚刚</time></div></footer><div class="comment-content">%s%s</div></article></li>', 
+                    comment_class('', null, null, false),
+                    '<span class="ziface">封</span>',
+                    $_POST['author'] ?? '',
+                    $_POST['url'] ?? '',
+                    date("Y-m-d"),
+                    $content,
+                    '</br><p><em><b>留言包含非法特征。</b></em></p>'
+                );
+            $resp['result']=10;
+            $resp['body']=$body;
+            wp_send_json($resp) ;
+            wp_die("Invalid words found.");
+        }
+    }
+    //$has_link = preg_match('~https?://|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/|\b)~i', $content);
+	$new_comment = sketchy_newcomment( );
+	sketchy_additional_comment_show($new_comment);
 
-    die();
+    wp_die();
 }
 
 /**
- * 作用: ajax效果时，弹出的错误窗口
- * 来源: 大发
+ * @brief   ajax效果时，弹出的错误窗口
+ * @param string $a
+ * @return never
  */
 function ajax_comment_err($a) {
     header('HTTP/1.0 500 Internal Server Error');
