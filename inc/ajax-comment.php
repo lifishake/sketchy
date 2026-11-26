@@ -128,7 +128,8 @@ function sketchy_additional_comment_show( $comment ) {
  * @ref 大发（bigfa）https://fatesinger.com/59
  * @return  void
  * @since   1.0
- * @version 9.2
+ * @note 9.2
+ * @version 9.5
  * @see     sketchy_newcomment()
  * @see     sketchy_additional_comment_show()
  */
@@ -136,8 +137,10 @@ function ajax_comment_callback(){
     if ( ! wp_verify_nonce($_POST['nonce'],'no-comment-is-best-comment'.$_POST['comment_post_ID']) ) {
         wp_die('sparmmer.');
     }
+    /*
     $email = sanitize_email($_POST['email'] ?? '');
     $content = sanitize_text_field($_POST['comment'] ?? '');
+    
     $previous = get_comments([
         'author_email' => $email,
         'count'        => true,
@@ -167,6 +170,7 @@ function ajax_comment_callback(){
             wp_die("Invalid words found.");
         }
     }
+        */
     //$has_link = preg_match('~https?://|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/|\b)~i', $content);
 	$new_comment = sketchy_newcomment( );
 	sketchy_additional_comment_show($new_comment);
