@@ -139,9 +139,10 @@ function ajax_comment_callback(){
     if ( ! wp_verify_nonce($_POST['nonce'],'no-comment-is-best-comment'.$_POST['comment_post_ID']) ) {
         wp_die('sparmmer.');
     }
-    if ($_POST['nickname']) {
+    if (!empty($_POST['geographic'])) {
         wp_die('sparmmer.');
     }
+
     /*
     $email = sanitize_email($_POST['email'] ?? '');
     $content = sanitize_text_field($_POST['comment'] ?? '');

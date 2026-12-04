@@ -42,7 +42,7 @@
 <input name="submit" type="submit" id="reload" class="submit" value="提交留言" wpnonce="<?php echo wp_create_nonce('no-comment-is-best-comment'.$post->ID); ?>" />
 <input type='hidden' name='comment_post_ID' value='<?php echo esc_attr($post->ID); ?>' id='comment_post_ID' />
 <input type='hidden' name='comment_parent' id='comment_parent' value='0' />
-<input type='hidden' name='nickname' id='nickname' value='' />
+<input type='hidden' name='geographic' id='geographic' value='' />
 </form><!-- #comments -->
 <!-- 滑动验证与提交容器 -->
 <!-- div class="slider-submit-wrapper" id="sliderWrapper" -->
