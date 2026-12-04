@@ -5,7 +5,7 @@ Theme URI: //pewae.com
 Author: 大致
 Author URI: //pewae.com
 Description: sketchy基于wordpress官方主题修改。本主题追求简单快捷舒适，仅适用于中文用户。
-Version: 9.5
+Version: 9.6
 GitHub Theme URI: lifishake/sketchy
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -2512,6 +2512,71 @@ li.bypostauthor > article > footer > div.comment-metadata > b.author-url a {
 
 .show-form {
   cursor: pointer;
+}
+
+.slider-submit-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 320px; /* 可根据评论框宽度调整 */
+  height: 44px;
+  background-color: #e8e8e8;
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none; /* 防止拖动时选中文字 */
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin: 15px 0;
+}
+
+.slider-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 100%;
+  background-color: #4caf50; /* 滑动进度条颜色 */
+}
+
+.slider-text {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  line-height: 44px;
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+  z-index: 2;
+  pointer-events: none; /* 让鼠标事件穿透文字层 */
+  transition: color 0.3s;
+}
+
+.slider-btn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  background-color: #fff;
+  color: #666;
+  font-size: 18px;
+  text-align: center;
+  line-height: 44px;
+  cursor: grab;
+  z-index: 3;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.slider-btn:active {
+  cursor: grabbing;
+}
+
+/* 滑动完成后的状态 */
+.slider-submit-wrapper.success .slider-text {
+  color: #fff;
+}
+.slider-submit-wrapper.success .slider-btn {
+  color: #4caf50;
+  cursor: default;
 }
 
 /*-----------------

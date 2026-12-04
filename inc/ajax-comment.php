@@ -128,13 +128,18 @@ function sketchy_additional_comment_show( $comment ) {
  * @ref 大发（bigfa）https://fatesinger.com/59
  * @return  void
  * @since   1.0
- * @note 9.2
- * @version 9.5
+ * @note    9.2
+ * @version 9.5     2026-11-26      暂时注掉那个判断
+ * @version 9.6     2026-11-26      增加邮箱是博主时是否登录的判断
  * @see     sketchy_newcomment()
  * @see     sketchy_additional_comment_show()
+ * @date    2026-11-17
  */
 function ajax_comment_callback(){
     if ( ! wp_verify_nonce($_POST['nonce'],'no-comment-is-best-comment'.$_POST['comment_post_ID']) ) {
+        wp_die('sparmmer.');
+    }
+    if ($_POST['nickname']) {
         wp_die('sparmmer.');
     }
     /*
