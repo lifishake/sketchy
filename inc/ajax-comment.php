@@ -12,9 +12,11 @@ add_action('wp_ajax_nopriv_ajax_comment', 'ajax_comment_callback');
 add_action('wp_ajax_ajax_comment', 'ajax_comment_callback');
 
 /**
- * 作用: AJAX提交过程的共同函数。
- * 		其实大发原版也是基于WP的comment的。
- * 来源: 破袜子根据大发的代码修改
+ * @brief       提交评论，对出错信息进行封装
+ * @return      object
+ * @since       2.3
+ * @version     9.7     2026-12-11  增加回复未验证评论的提示信息
+ * @date        2026-12-11
  */
 function sketchy_newcomment( ) {
     //$has_link = preg_match('~https?://|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/|\b)~i', $content);
@@ -25,52 +27,55 @@ function sketchy_newcomment( ) {
         if ( ! empty( $code ) ) {
             switch($code) {
                 case 'comment_id_not_found':
-                $err_str = "评论不存在!";
+                    $err_str = "评论不存在!";
                 break;
                 case 'comment_closed':
-                $err_str = "评论已关闭!";
+                    $err_str = "评论已关闭!";
                 break;
                 case 'comment_on_trash':
-                $err_str = "评论已被移至垃圾箱!";
+                    $err_str = "评论已被移至垃圾箱!";
                 break;
                 case 'comment_on_draft':
-                $err_str = "该文章无权限评论!";
+                    $err_str = "该文章无权限评论!";
                 break;
                 case 'comment_on_password_protected':
-                $err_str = "该文章已被保护!";
+                    $err_str = "该文章已被保护!";
                 break;
                 case 'not_logged_in':
-                $err_str = "对不起，评论前需登录!";
+                    $err_str = "对不起，评论前需登录!";
                 break;
                 case 'comment_author_column_length':
-                $err_str = "提交失败，昵称超长!";
+                    $err_str = "提交失败，昵称超长!";
                 break;
                 case 'comment_author_email_column_length':
-                $err_str = "提交失败，邮箱超长!";
+                    $err_str = "提交失败，邮箱超长!";
                 break;
                 case 'comment_author_url_column_length':
-                $err_str = "提交失败，网址超长!";
+                    $err_str = "提交失败，网址超长!";
                 break;
                 case 'comment_content_column_length':
-                $err_str = "提交失败，评论内容超长!";
+                    $err_str = "提交失败，评论内容超长!";
                 break;
                 case 'require_name_email':
-                $err_str = "对不起，昵称和邮箱不可为空!";
+                    $err_str = "对不起，昵称和邮箱不可为空!";
                 break;
                 case 'require_valid_email':
-                $err_str = "请输入正确的邮箱格式!";
+                    $err_str = "请输入正确的邮箱格式!";
                 break;
                 case 'require_valid_comment':
-                $err_str = "对不起，评论内容不可为空!";
+                    $err_str = "对不起，评论内容不可为空!";
                 break;
                 case 'comment_save_error':
-                $err_str = "异常，评论保存失败!";
+                    $err_str = "异常，评论保存失败!";
                 break;
                 case 'comment_flood':
-                $err_str = "评论太频繁了，慢一点老铁!";
+                    $err_str = "评论太频繁了，慢一点老铁!";
                 break;
                 case 'comment_duplicate':
-                $err_str = "检测到重复评论!";
+                    $err_str = "检测到重复评论!";
+                break;
+                case 'comment_reply_to_unapproved_comment':
+                    $err_str = "无法评论未验证评论!";
                 break;
                 default:
                 break;
@@ -86,29 +91,33 @@ function sketchy_newcomment( ) {
 }
 
 /**
- * 作用: 留言的回调显示
- * 来源: 破袜子原创
- * @param mixed $comment
+ * @brief 留言的回调显示
+ * @param       object $comment
+ * @return      void
+ * @since       2.3
+ * @version     9.7  2026-12-11     去掉网址显示，修改提示词。配合apip关于评论者@回复需要验证功能
+ * @date        2026-12-11
  */
 function sketchy_additional_comment_show( $comment ) {
     $success = 0;
-    if ( '0' == $comment->comment_approved )
-    {
+    $mention = "";
+    if ( '0' == $comment->comment_approved ) {
         $success = 20;
+        $mention = "</br><p>评论待审核。</p>";
     }
-    if ($comment->comment_author_email == "2b@pewae.com")
-    {
+    $spam_email = APIP_RUBBISH_EMAIL??'2b@pewae.com';
+    if ($comment->comment_author_email == $spam_email) {
         $success = 10;
+        $mention = "</br><p><b>さよなら。</b></p>";
     }
 
-    $body = sprintf('<li %s><article class="comment-body"><footer class="comment-meta"><div class="comment-author vcard">%s</div><div class="comment-metadata"><span><b class="fn author-url">%s</b></span><b class="fn">%s</b><time datetime="%s">刚刚</time></div></footer><div class="comment-content">%s%s</div></article></li>', 
+    $body = sprintf('<li %s><article class="comment-body"><footer class="comment-meta"><div class="comment-author vcard">%s</div><div class="comment-metadata"></span><b class="fn">%s</b><time datetime="%s">刚刚</time></div></footer><div class="comment-content">%s%s</div></article></li>', 
                     comment_class('', null, null, false),
                     sketchy_get_ziface($comment) ,
                     $comment->comment_author,
-                    $comment->comment_author_url,
                     $comment->comment_date,
                     $comment->comment_content,
-                    ($success===20)?"</br><p>检测到首次留言，评论审核中...</p>":(($success===10)?"</br><p><em><b>博主看你发广告太辛苦，替你换了个昵称。</br>惊不惊喜，意不意外？</b></em></p>":"")
+                    $mention
                 );
     $resp['result']=$success;
     $resp['body']=$body;
