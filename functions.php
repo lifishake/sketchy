@@ -10,7 +10,7 @@
  * @version 9.1 删除了已经改名的引用文件
  */
 
-define('SKETCHY_VER', '20261214');
+define('SKETCHY_VER', '20261215');
 
 function sketchy_setup()
 {
@@ -95,36 +95,39 @@ add_action('wp_head', 'sketchy_javascript_detection', 0);
 /**
  * Enqueue scripts and styles.
  */
-function sketchy_scripts()
-{
+/**
+ * @brief       集中处理主题加载时的脚本功能
+ * @return 	    void
+ * @since  	    0.1
+ * @see         wp_enqueue_scripts()
+ * @requires    apip_get_suffix()
+ * @version     9.9		2026-12-15		压缩.js文件，删除已经不用的skip-link-focus-fix，那是给IE用的。删除scrollTo
+ * @date 	    2026-12-15
+ */
+function sketchy_scripts() {
+	$suffix = '.min';
+	if (function_exists('apip_get_suffix')) {
+		$suffix = apip_get_suffix();
+	}
 
 	// Theme stylesheet.
 	wp_enqueue_style('sketchy-style', get_stylesheet_uri(), array(), SKETCHY_VER);
 
-	wp_enqueue_script('sketchy-skip-link-focus-fix', get_theme_file_uri('/assets/js/skip-link-focus-fix.js'), array(), '1.0', true);
-
-	$sketchy_l10n = array(
-		'quote' => sketchy_get_svg(array('icon' => 'quote-right')),
-	);
-
 	if (has_nav_menu('top')) {
-		wp_enqueue_script('sketchy-navigation', get_theme_file_uri('/assets/js/navigation.js'), array(), SKETCHY_VER, true);
+		wp_enqueue_script('sketchy-navigation', get_theme_file_uri("/assets/js/navigation{$suffix}.js"), array(), SKETCHY_VER, true);
 		$sketchy_l10n['expand'] = '展开';
 		$sketchy_l10n['collapse'] = '折叠';
 		$sketchy_l10n['icon'] = sketchy_get_svg(array('icon' => 'angle-down', 'fallback' => true));
+		wp_localize_script('sketchy-navigation', 'sketchyScreenReaderText', $sketchy_l10n);
 	}
 
-	wp_enqueue_script('sketchy-global', get_theme_file_uri('/assets/js/global.js'), array('jquery'), SKETCHY_VER, true);
-
-	wp_enqueue_script('jquery-scrollto', get_theme_file_uri('/assets/js/jquery.scrollTo.js'), array('jquery'), '2.1.2', true);
-
-	wp_localize_script('sketchy-skip-link-focus-fix', 'sketchyScreenReaderText', $sketchy_l10n);
+	wp_enqueue_script('sketchy-global', get_theme_file_uri("/assets/js/global{$suffix}.js"), array('jquery'), SKETCHY_VER, true);
 
 	if (is_singular() && comments_open()) {
 		if (get_option('thread_comments')) {
 			wp_enqueue_script('comment-reply');
 		}
-		wp_enqueue_script('sketchy-ajax-comment', get_theme_file_uri('/assets/js/ajax-comment.js'), array('jquery'), SKETCHY_VER, true);
+		wp_enqueue_script('sketchy-ajax-comment', get_theme_file_uri("/assets/js/ajax-comment{$suffix}.js"), array('jquery'), SKETCHY_VER, true);
 		wp_localize_script('sketchy-ajax-comment', 'ajaxcomment', array('ajax_url' => admin_url('admin-ajax.php')));
 	}
 

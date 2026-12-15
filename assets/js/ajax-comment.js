@@ -14,7 +14,7 @@ jQuery(document).ready(function($) {
         const nonce = $('#reload').attr('wpnonce');
 
         if (typeof ajaxcomment === 'undefined' || !ajaxcomment.ajax_url) {
-			addComment.createButterbar('评论表单数据不完整，请刷新页面后重试。');
+            addComment.createButterbar('评论表单数据不完整，请刷新页面后重试。');
             return false;
         }
 
