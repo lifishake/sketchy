@@ -10,7 +10,7 @@
  * @version 9.1 删除了已经改名的引用文件
  */
 
-define('SKETCHY_VER', '20261120');
+define('SKETCHY_VER', '20261214');
 
 function sketchy_setup()
 {

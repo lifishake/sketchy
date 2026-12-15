@@ -137,19 +137,26 @@ function sketchy_additional_comment_show( $comment ) {
  * @ref 大发（bigfa）https://fatesinger.com/59
  * @return  void
  * @since   1.0
- * @note    9.2
- * @version 9.5     2026-11-26      暂时注掉那个判断
+ * @note    9.2     初版
+ * @note    9.5     2026-11-26      暂时注掉那个判断
  * @version 9.6     2026-11-26      增加邮箱是博主时是否登录的判断
+ * @version 9.8     2026-12-15      改变判断条件，wp_die明确返回值。
  * @see     sketchy_newcomment()
  * @see     sketchy_additional_comment_show()
- * @date    2026-11-17
+ * @date    2026-12-15
  */
 function ajax_comment_callback(){
     if ( ! wp_verify_nonce($_POST['nonce'],'no-comment-is-best-comment'.$_POST['comment_post_ID']) ) {
-        wp_die('sparmmer.');
+        wp_die('内部错误。','',array('response' => 403));
     }
     if (!empty($_POST['geographic'])) {
-        wp_die('sparmmer.');
+        wp_die('位置错误。','',array('response' => 403));
+    }
+    if (!isset($_POST['submitting']) || !isset($_POST['click_time'])) {
+        wp_die('系统忙。','',array('response' => 403));
+    }
+    if ((int)$_POST['submitting'] - (int)$_POST['click_time'] < 5000) {
+        wp_die('系统忙。','',array('response' => 403));
     }
 
     /*
